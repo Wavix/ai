@@ -1,0 +1,95 @@
+---
+name: wavix-numbers-buy-configure
+description: Search and buy Wavix phone numbers (local, mobile, national, and toll-free) by country, region, and city, check out the cart, then configure owned numbers - inbound call routing to a SIP trunk, SIP URI, or PSTN number, SMS and the inbound message callback URL, call recording, and transcription - and release numbers that are no longer needed. Use when the user wants to buy a phone number, find available numbers in a country or city, see what a number costs, route a number's calls, turn on SMS or set an SMS webhook for a number, enable call recording or transcription, find out why a number is inactive, or return a number. Load this skill before calling the Wavix MCP tools buy_countries_*, buy_regions_*, buy_cities_*, buy_region_cities_*, buy_numbers_*, cart_*. Before calling my_numbers_*, load this skill or wavix-sip-trunking, whichever fits the task.
+metadata:
+  author: wavix
+  generated: 'true'
+---
+
+<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
+
+# Wavix phone numbers
+
+Find, buy, configure, and release phone numbers on a Wavix account.
+
+## Find a number
+
+1. List the countries. If the user needs SMS, filter for text-enabled numbers at every step.
+2. If the country has `has_provinces_or_states` set to `true` (for example the USA, Canada, and Australia), list its regions, then the cities in the chosen region. Otherwise list the country's cities directly.
+3. List the available numbers in the chosen city. Show the user each number's activation fee, monthly fee, and inbound channels.
+
+## Buy
+
+1. Add the chosen numbers to the cart.
+2. Read the cart. It shows the numbers, their fees, and the documents each number requires.
+3. Before checkout, tell the user the numbers, the total activation and monthly fees, and any required documents, and wait for an explicit yes. Checkout debits the fees from the balance at once and cannot be reversed through the API.
+4. Check out only the numbers the user confirmed. Offer to remove the rest from the cart, and remove them only after the user agrees.
+
+## After purchase
+
+- List the user's numbers. `active` means the number can receive and place calls. `inactive` means documents are still required; the number lists which ones.
+- Documents are uploaded by the user in the Wavix portal under **Numbers → Documents**. The number becomes active after the Wavix Provisioning team approves them. Tell the user this and stop.
+
+## Configure a number
+
+1. Read the number first to see its current destinations and settings.
+2. Inbound call routing: set `destinations`. Transport `1` is a SIP URI, `4` is a PSTN number, `5` is a SIP trunk (set `trunk_id` too). A lower `priority` is tried first. For trunk setup, use the wavix-sip-trunking skill.
+3. SMS: enable SMS on the number and set `sms_relay_url`, the callback URL for inbound messages.
+4. Recording and transcription: turn them on or off. A transcription threshold sets the minimum call duration before transcription runs.
+5. To apply the same change to many numbers, use the bulk update.
+
+## Release a number
+
+Releasing returns the number to stock. Confirm the exact numbers with the user first. Select them by record IDs or by phone numbers, not both.
+
+## Pitfalls
+
+- **Regions call fails for a country.** The country has no states or provinces. List its cities instead.
+- **Checkout fails for balance.** The balance cannot cover the cart. The error lists the numbers that were not purchased.
+- **Clearing the SMS callback.** Send `null`, not an empty string.
+- **Conflicting SMS callback change.** With `expected_sms_relay_url`, the change applies only while the number still has that URL; otherwise the call returns `409` and nothing changes. Read the number again and ask the user.
+- **"Something went wrong" on update.** The request can be retried; repeating the `sms_relay_url` change is safe.
+- **Bulk changes not visible yet.** Destination and SMS callback changes in a bulk update apply asynchronously and may not show in the response right away.
+
+## Tools
+
+Parameters come from each tool's schema.
+
+| MCP tool | What it does | Scope | Effect | Before calling |
+|---|---|---|---|---|
+| `buy_countries_list` | List countries | `numbers:read` | Read-only | - |
+| `buy_regions_list` | List regions | `numbers:read` | Read-only | - |
+| `buy_cities_list` | List cities | `numbers:read` | Read-only | - |
+| `buy_region_cities_list` | List region cities | `numbers:read` | Read-only | - |
+| `buy_numbers_list` | List available phone numbers | `numbers:read` | Read-only | - |
+| `cart_add` | Add to cart | `numbers:write` | Reaches outside Wavix | Show the user what will change |
+| `cart_get` | Retrieve the cart | `numbers:read` | Read-only | - |
+| `cart_remove` | Remove from cart | `numbers:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `cart_checkout` | Check out the cart | `numbers:write` | Cannot be undone, Charges the balance, Reaches outside Wavix | Confirm with the user first |
+| `my_numbers_list` | List phone numbers | `numbers:read` | Read-only | - |
+| `my_numbers_get` | Retrieve a phone number | `numbers:read` | Read-only | - |
+| `my_numbers_update` | Update a phone number | `numbers:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `my_numbers_bulk_update` | Bulk update phone numbers | `numbers:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `my_numbers_delete` | Release phone numbers | `numbers:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+
+## Related skills
+
+- wavix-sip-trunking
+
+## Rules for every Wavix skill
+
+- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
+- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
+- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
+- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
+
+## Docs
+
+- [Numbers API overview](https://docs.wavix.com/numbers/numbers.md)
+- [How to buy a phone number](https://docs.wavix.com/numbers/buy-number.md)
+- [Check out the cart](https://docs.wavix.com/api-reference/cart/check-out-the-cart.md)
+- [Update a phone number](https://docs.wavix.com/api-reference/my-numbers/update-a-phone-number.md)
