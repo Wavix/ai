@@ -1,0 +1,93 @@
+---
+name: wavix-voice-calls
+description: Place and control plain Wavix phone calls through the API. Start an outbound call, answer an inbound call, play a recorded message, collect keypad (DTMF) input, hang up, and receive call events through call webhooks. Also launch an approved voice campaign scenario (Call Flow) to a contact and check its status. Use when the user wants to call a number, answer or hang up a call, play a message or IVR prompt, read digits a caller pressed, set up call event webhooks, or trigger a voice campaign call. For an AI agent that talks to callers, use wavix-ai-voice-agent. Load this skill before calling the Wavix MCP tools voice_campaigns_*. Before calling call_control_*, call_webhooks_*, load this skill or wavix-ai-voice-agent, whichever fits the task.
+metadata:
+  author: wavix
+  generated: 'true'
+---
+
+<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
+
+# Wavix voice calls
+
+Place, answer, and control phone calls, and launch approved voice campaign calls.
+
+For an AI conversation on the call (live audio streamed to an AI service), use the wavix-ai-voice-agent skill.
+
+## Place or answer a call
+
+1. Set up call events first. Pass `callback_url` when placing an outbound call. Inbound calls report to the number's call status callback URL, set with the Phone numbers API or in the Wavix portal. Call webhooks add account-wide `on-call` (status during the call) and `post-call` (disposition, duration, and cost after it ends) callbacks; list them before creating one.
+2. **Outbound**: confirm with the user, then place the call. It is a real, billable call. `from` must be an active or verified number on the account, Use the returned `id` for every later step.
+3. **Inbound**: answer the call with the `id` from the inbound call event. Answering can also start recording or post-call transcription.
+4. Follow the call through events: `ringing`, `answered`, then `completed`, `busy`, `cancelled`, or `rejected`. Retrieve the call to see its latest event.
+
+## During the call
+
+- **Play a message**: play an audio file by URL. Stop it if needed. Playback progress arrives as an `on_call_event` with type `audio`.
+- **Collect digits**: start DTMF collection, optionally with a prompt (an audio file or text-to-speech). The digits arrive as an `on_call_event` with type `collect` and status `started`, `completed`, or `failed`.
+- **Tag the call**: `tag` is the only field you can change on an active call.
+- **Hang up**: end the call. Confirm first, because an ended call cannot be resumed.
+
+## Launch a voice campaign
+
+A voice campaign call follows a scenario (Call Flow) that a person designs in the Wavix portal at https://app.wavix.com/calling/flows. The scenario must be approved before it can be used. Never try to build a scenario.
+
+1. Ask the user for the approved Call Flow ID. It is in the ID column of the Call Flows page. If no approved Call Flow exists, tell the user to create one there and stop.
+2. Get the contact number and the Caller ID, which must be an active number on the account.
+3. Confirm with the user: each launch places a real outbound call to that contact.
+4. Launch the campaign and keep the returned `id`. Retrieve it to check its status.
+5. After the call ends, its details are in the CDRs (wavix-cdrs-recordings-analytics skill).
+
+## Pitfalls
+
+- **Listing calls shows only calls in progress.** For past calls, use CDRs.
+- **Voicemail detection ends machine-answered calls.** With `voicemail_detection` on, Wavix disconnects calls it detects as a machine. `machine_detected` shows the result.
+- **Ring time.** `timeout` sets how many seconds the call rings before it counts as unanswered.
+- **Recording is off by default.** Turn it on when placing or answering the call if the user wants a recording.
+- **Text-to-speech voice must match the language.** Wavix does not check that the voice belongs to the chosen language.
+- **Campaign launch fails with insufficient funds** when the balance is too low.
+
+## Tools
+
+Parameters come from each tool's schema.
+
+| MCP tool | What it does | Scope | Effect | Before calling |
+|---|---|---|---|---|
+| `call_control_create` | Start a call | `calls:write` | Cannot be undone, Charges the balance, Reaches outside Wavix | Confirm with the user first |
+| `call_control_answer` | Answer a call | `calls:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `call_control_get` | Retrieve a call | `calls:read` | Read-only | - |
+| `call_control_list` | List active calls | `calls:read` | Read-only | - |
+| `call_control_update` | Update a call | `calls:write` | Cannot be undone | Confirm with the user first |
+| `call_control_delete` | End a call | `calls:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `call_control_audio_play` | Play audio | `calls:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `call_control_audio_stop` | Stop audio playback | `calls:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `call_control_collect` | Collect DTMF input | `calls:write` | Reaches outside Wavix | Show the user what will change |
+| `call_webhooks_list` | List call webhooks | `webhooks:read` | Read-only | - |
+| `call_webhooks_create` | Create a call webhook | `webhooks:write` | Cannot be undone, Reaches outside Wavix | Confirm with the user first |
+| `call_webhooks_delete` | Delete a call webhook | `webhooks:write` | Cannot be undone | Confirm with the user first |
+| `voice_campaigns_create` | Trigger a scenario | `campaigns:write` | Cannot be undone, Charges the balance, Reaches outside Wavix | Confirm with the user first |
+| `voice_campaigns_get` | Retrieve a voice campaign | `campaigns:read` | Read-only | - |
+
+## Related skills
+
+- wavix-ai-voice-agent
+- wavix-cdrs-recordings-analytics
+
+## Rules for every Wavix skill
+
+- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
+- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
+- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
+- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
+
+## Docs
+
+- [Start a call](https://docs.wavix.com/api-reference/call-control/start-a-call.md)
+- [Collect DTMF input](https://docs.wavix.com/api-reference/call-control/collect-dtmf-input.md)
+- [On call event](https://docs.wavix.com/api-reference/call-webhooks/on-call-event.md)
+- [Voice Campaigns with Campaign Builder API](https://docs.wavix.com/voice/campaign-builder.md)
+- [Answering Machine Detection (AMD)](https://docs.wavix.com/voice/answering-machine-detection.md)
