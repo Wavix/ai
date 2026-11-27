@@ -43,12 +43,12 @@ The MCP server is at `https://mcp.wavix.com/mcp`. There are two ways to sign in:
 
 ## Pitfalls
 
-- **New accounts start in the sandbox.** Messages and calls go only to the verified number on the account. SMS gets a `[WAVIX TRIAL]` prefix. Buying numbers does not work. To leave the sandbox, Wavix reviews the account, and then the user selects an account level in the portal.
+- **New accounts start in the sandbox.** Sandbox API access is rolling out gradually, so not every new account has it yet. Messages and calls go only to the verified number on the account. SMS gets a `[WAVIX TRIAL]` prefix. Buying numbers does not work. To leave the sandbox, Wavix reviews the account, and then the user selects an account level in the portal.
 - **A tool is missing under OAuth.** Tools outside the granted permissions are not listed at all. To widen access, the user revokes the app under **My Account** → **Connected apps** and connects again.
 - **API key tools are never available over OAuth.** Listing API keys needs a connection made with an API key.
 - **A tool is listed but the call is refused.** The client has a stale tool list. Restart the client.
 - **Every call returns 401 with an API key.** The key is inactive, deleted, or mistyped. Check it under **Administration** → **API Keys**.
-- **Write access spends money.** Sending messages, placing calls, and buying numbers charge the balance at once.
+- **Write access spends money.** Sending messages, placing calls, and buying numbers charge the balance. Over MCP these actions first return a preview, and the charge happens only after the preview is approved.
 
 ## Tools
 
@@ -78,13 +78,12 @@ Parameters come from each tool's schema.
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs

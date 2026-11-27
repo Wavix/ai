@@ -1,6 +1,6 @@
 ---
 name: wavix-sub-accounts
-description: Create and manage Wavix sub-accounts under a master account - for example one per reseller customer - rename them, set their default webhooks for inbound messages and delivery reports, suspend or re-enable them, and read a sub-account's billing transactions for a date range. Use when the user wants to add a customer as a sub-account, list or find their sub-accounts, get a sub-account's API key, change a sub-account's SMS or delivery report webhook, suspend or reactivate a sub-account, or see what a sub-account was charged. Load this skill before calling the Wavix MCP tools sub_accounts_*.
+description: Create and manage Wavix sub-accounts under a master account - for example one per reseller customer - rename them, set their default webhooks for inbound messages and delivery reports, suspend or re-enable them, and read a sub-account's billing transactions for a date range. Use when the user wants to add a customer as a sub-account, list or find their sub-accounts, get a new sub-account's API key, change a sub-account's SMS or delivery report webhook, suspend or reactivate a sub-account, or see what a sub-account was charged. Load this skill before calling the Wavix MCP tools sub_accounts_*.
 metadata:
   author: wavix
   generated: 'true'
@@ -17,7 +17,7 @@ Create and manage sub-accounts under the user's master account and read what eac
 1. List the existing sub-accounts. If one already exists for this customer, use it instead of creating a duplicate.
 2. Ask the user for the sub-account name.
 3. Ask whether to set default webhooks: `sms_endpoint` receives inbound messages, and `dlr_endpoint` receives delivery reports.
-4. Create the sub-account. The result contains its generated `api_key`. Give it to the user once and remind them to store it securely and never share it publicly.
+4. Create the sub-account. The result contains its generated `api_key`. This is the only time the full key is returned: later reads show only `redacted_api_key`, its last 4 characters. Give it to the user now and remind them to store it securely and never share it publicly.
 
 ## Manage a sub-account
 
@@ -61,13 +61,12 @@ Parameters come from each tool's schema.
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs
