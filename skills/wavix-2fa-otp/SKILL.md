@@ -17,7 +17,7 @@ Send a one-time passcode to a phone number and check the code the user enters.
 Every verification needs a 2FA service. There is no tool to create or list services. The user creates one in the Wavix portal at https://app.wavix.com under **Solutions** → **2FA** and copies its **Service ID**. The service sets:
 
 - The code length and the service name shown in messages.
-- The channels: SMS, voice, or both. SMS uses a shared or a dedicated Sender ID. Voice uses a Caller ID from the account.
+- The channels: SMS, voice, or both. SMS uses a shared or a dedicated Sender ID. Shared Sender IDs do not cover every country, and a dedicated one must be registered in each country it sends to. Voice uses a Caller ID from the account.
 - Channel failover, for example a voice call when SMS fails. It needs **Channel failover** on and **Voice** as a channel.
 - Phone number validation before a code is sent.
 
@@ -31,8 +31,8 @@ Every verification needs a 2FA service. There is no tool to create or list servi
 
 ## Investigate
 
-- List the verifications of a service for a date range.
-- List the events of one verification to see the number lookup, each code sent by SMS or voice, and each check.
+- List the verifications of a service for a date range. When nothing matches, the list returns `404` with `Sessions not found`. A Service ID that does not exist on the account gets the same answer, so if the user expected verifications in that range, ask them to check the Service ID in the portal.
+- List the events of one verification to see the number lookup (only when the service validates numbers), each code sent by SMS or voice, and each check.
 
 ## Pitfalls
 
@@ -42,6 +42,7 @@ Every verification needs a 2FA service. There is no tool to create or list servi
 - **Voice codes are read in English** once the user answers the call.
 - **A canceled verification cannot be reused.** Create a new one to send another code.
 - **Codes go to real phones.** Confirm the number with the user before sending.
+- **Sandbox limits.** In the sandbox, codes go only to the account's verified number, and at most 10 verifications can be created in 24 hours.
 
 ## Tools
 
@@ -58,13 +59,12 @@ Parameters come from each tool's schema.
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs

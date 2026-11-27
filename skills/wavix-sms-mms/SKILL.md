@@ -31,13 +31,13 @@ Send text and media messages, and track what happens to them.
 
 ## Inbound messages and opt-outs
 
-- List messages with the inbound direction to see replies. To forward them to a webhook, the user sets the Inbound SMS webhook in the portal under **Account & billing** → **My account** → **Default destinations**.
+- List messages with the inbound direction to see replies. Wavix forwards an inbound message to the webhook set on the receiving number, if it has one (wavix-numbers-buy-configure). Otherwise it uses the account's Inbound SMS webhook, set in the portal under **Account & billing** → **My account** → **Default destinations**.
 - Inbound SMS can be enabled on US and Canadian numbers. Other countries are case by case.
 - Create an opt-out for a number with a Sender ID, or without one to block all messages to it.
 
 ## Short links
 
-Create a short link for an `https://` URL, then list its click metrics for a date range. Set `phone` and `utm_campaign` on the link to filter its metrics later.
+Create a short link for an `https://` URL, then list click metrics for a date range. The metrics cover every link on the account; to see one link's clicks, set `phone` and `utm_campaign` when creating it and filter the metrics by them.
 
 ## Pitfalls
 
@@ -45,7 +45,7 @@ Create a short link for an `https://` URL, then list its click metrics for a dat
 - **Unsubscribed recipient.** The person replied STOP, QUIT, or UNSUBSCRIBE. Do not resend.
 - **MMS fails.** MMS goes only to US and Canadian numbers. Each file must be 1 MB or less, publicly reachable, and at most 5 per message.
 - **Message too long.** The limit is 670 characters for Unicode and 1,630 for GSM-7.
-- **Blocked for 60 minutes.** More than 5 identical messages to one number within 60 minutes blocks that number for an hour.
+- **Blocked for 60 minutes.** More than 5 identical messages to one number, or 20 messages from the same Sender ID to one number, within 60 minutes blocks that number for an hour.
 - **Insufficient funds.** The user adds funds in the portal.
 - **Short links redirect anyone.** Only shorten URLs the user trusts.
 - **Sending and deleting cannot be undone.** Deleting a Sender ID is permanent.
@@ -70,17 +70,17 @@ Parameters come from each tool's schema.
 
 ## Related skills
 
+- wavix-numbers-buy-configure
 - wavix-us-10dlc
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs

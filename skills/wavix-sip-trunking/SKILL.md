@@ -17,11 +17,11 @@ A SIP trunk connects the user's IP-PBX or calling platform to Wavix to make and 
 1. List the existing trunks. If one already fits, change it instead of creating a duplicate. An update overwrites the values it sends, so show the user each old and new value and wait for a yes. Send only the fields that change.
 2. Choose the authentication method with the user:
    - **Digest**: the PBX signs in with a username and password. Works without a static IP.
-   - **IP authentication**: Wavix accepts calls from the user's static IP addresses. A Wavix administrator must approve it, so the trunk stays pending until then.
-3. Pick the Caller ID from the user's own numbers (list their numbers). A trunk has one Caller ID by default. Several Caller IDs need Caller ID Passthrough, which also needs administrator approval.
+   - **IP authentication**: the user gives the public static IP of their SIP endpoint in `host_request`, and Wavix authenticates all SIP traffic from that IP. A Wavix administrator must approve it, so the request stays pending until then. Not available on trial accounts.
+3. Pick the Caller ID from the user's own numbers (list their numbers). A trunk has one Caller ID by default. To allow any active or verified number on the account as the Caller ID, set `multiple_numbers` to `true`; this clears the trunk's single Caller ID. Caller ID Passthrough (`passthrough`) is a separate setting that needs administrator approval.
 4. Ask whether to set limits: maximum call duration, simultaneous calls, and maximum call cost. Without them the account's global limits apply.
 5. Create the trunk. The username is the 5-digit SIP trunk ID that Wavix generates (`name` in the result). For Digest, the password is the one set when creating the trunk.
-6. To receive calls on the trunk, route a number to it: read the number first to see its current destinations, then update its `destinations` with transport `5` (SIP trunk) and the trunk's `id` as `trunk_id`.
+6. To receive calls on the trunk, route a number to it: find the number's record `id` by listing the numbers with `search` set to the phone number, read the number to see its current destinations, then update its `destinations` with transport `5` (SIP trunk), the trunk's login (`name`) as `destination`, the trunk's `id` as `trunk_id`, and a `priority`.
 
 ## Connect the PBX
 
@@ -36,6 +36,8 @@ A SIP trunk connects the user's IP-PBX or calling platform to Wavix to make and 
 - **Calls blocked by the firewall.** Allow SIP from the Wavix signaling hosts. Use the DNS names; the IP addresses are in the Wavix IP addresses page.
 - **IP authentication does not work yet.** It waits for administrator approval. Offer Digest in the meantime.
 - **Limits reset on a trial account.** Every update on a trial account applies the trial limits: calls of at most 300 seconds and one call at a time.
+- **`404` on a trunk.** No trunk has that `id`, or the account is not provisioned for SIP trunks. If the `id` came from the trunk list, the account is not set up for trunks: tell the user and stop.
+- **Trunk login is not its ID.** In a number's destinations, a SIP trunk destination holds the trunk's 5-digit login (`name`, for example `74753`), not its record `id`. To read that trunk, use the destination's `trunk_id`, or find the trunk by `name` in the trunk list.
 - **Deleting a trunk** is permanent and stops call routing through it at once. Check which numbers route to it first.
 
 ## Tools
@@ -55,13 +57,12 @@ Parameters come from each tool's schema.
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs

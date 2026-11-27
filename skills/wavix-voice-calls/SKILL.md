@@ -16,8 +16,8 @@ For an AI conversation on the call (live audio streamed to an AI service), use t
 
 ## Place or answer a call
 
-1. Set up call events first. Pass `callback_url` when placing an outbound call. Inbound calls report to the number's call status callback URL, set with the Phone numbers API or in the Wavix portal. Call webhooks add account-wide `on-call` (status during the call) and `post-call` (disposition, duration, and cost after it ends) callbacks; list them before creating one.
-2. **Outbound**: confirm with the user, then place the call. It is a real, billable call. `from` must be an active or verified number on the account, Use the returned `id` for every later step.
+1. Set up call events first. Pass `callback_url` when placing an outbound call. Inbound calls report to the number's call status callback URL, set with the Phone numbers API or in the Wavix portal. Call webhooks set account-wide `on-call` (status during the call) and `post-call` (disposition, duration, and cost after it ends) callbacks. The account has one webhook per event type, so creating one replaces the current URL: list them first, and pass the current URL as `expected_url` so the call fails with `409` instead of overwriting a URL someone else set.
+2. **Outbound**: confirm with the user, then place the call. It is a real, billable call. `from` must be an active or verified number on the account. Use the returned `id` for every later step.
 3. **Inbound**: answer the call with the `id` from the inbound call event. Answering can also start recording or post-call transcription.
 4. Follow the call through events: `ringing`, `answered`, then `completed`, `busy`, `cancelled`, or `rejected`. Retrieve the call to see its latest event.
 
@@ -40,8 +40,9 @@ A voice campaign call follows a scenario (Call Flow) that a person designs in th
 
 ## Pitfalls
 
+- **Disclose automation.** Whenever a call is automated (played audio, text-to-speech, a voice campaign) or handled by AI, the Wavix Terms of Service require the user to tell the called party so at the start of the call. Remind the user before placing such a call.
 - **Listing calls shows only calls in progress.** For past calls, use CDRs.
-- **Voicemail detection ends machine-answered calls.** With `voicemail_detection` on, Wavix disconnects calls it detects as a machine. `machine_detected` shows the result.
+- **Voicemail detection ends machine-answered calls.** With `voicemail_detection` on, Wavix disconnects calls it detects as a machine. `machine_detected` shows the result. Each screened call is charged an AMD fee on top of the call charge, so tell the user before placing the call.
 - **Ring time.** `timeout` sets how many seconds the call rings before it counts as unanswered.
 - **Recording is off by default.** Turn it on when placing or answering the call if the user wants a recording.
 - **Text-to-speech voice must match the language.** Wavix does not check that the voice belongs to the chosen language.
@@ -75,13 +76,12 @@ Parameters come from each tool's schema.
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs

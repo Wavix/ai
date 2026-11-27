@@ -22,7 +22,7 @@ Find, buy, configure, and release phone numbers on a Wavix account.
 
 1. Add the chosen numbers to the cart.
 2. Read the cart. It shows the numbers, their fees, and the documents each number requires.
-3. Before checkout, tell the user the numbers, the total activation and monthly fees, and any required documents, and wait for an explicit yes. Checkout debits the fees from the balance at once and cannot be reversed through the API.
+3. Call checkout without `confirmation_token` to get its preview: the numbers and the total activation and monthly fees. Show it to the user with any required documents, and wait for an explicit yes before the second call. Checkout debits the fees from the balance at once and cannot be reversed through the API.
 4. Check out only the numbers the user confirmed. Offer to remove the rest from the cart, and remove them only after the user agrees.
 
 ## After purchase
@@ -32,11 +32,11 @@ Find, buy, configure, and release phone numbers on a Wavix account.
 
 ## Configure a number
 
-1. Read the number first to see its current destinations and settings.
-2. Inbound call routing: set `destinations`. Transport `1` is a SIP URI, `4` is a PSTN number, `5` is a SIP trunk (set `trunk_id` too). A lower `priority` is tried first. For trunk setup, use the wavix-sip-trunking skill.
+1. Find the number's record `id`: list the numbers with `search` set to the full or partial phone number. Read the number to see its current destinations and settings.
+2. Inbound call routing, for an `active` number: set `destinations`. Each destination has a `destination`, a `transport`, and a `priority`. Transport `1` is a SIP URI, `4` is a PSTN number, `5` is a SIP trunk: `destination` is then the trunk's 5-digit login (`name`, for example `74753`), not the trunk's record `id`, which goes in `trunk_id`. A lower `priority` is tried first. For trunk setup, use the wavix-sip-trunking skill.
 3. SMS: enable SMS on the number and set `sms_relay_url`, the callback URL for inbound messages.
 4. Recording and transcription: turn them on or off. A transcription threshold sets the minimum call duration before transcription runs.
-5. To apply the same change to many numbers, use the bulk update.
+5. To apply the same change to many numbers, use the bulk update. It selects numbers by their record `id` from the list, not by phone number.
 
 ## Release a number
 
@@ -45,6 +45,7 @@ Releasing returns the number to stock. Confirm the exact numbers with the user f
 ## Pitfalls
 
 - **Regions call fails for a country.** The country has no states or provinces. List its cities instead.
+- **Cart read returns `503`.** The availability of the numbers in the cart could not be checked. The cart is unchanged; read it again.
 - **Checkout fails for balance.** The balance cannot cover the cart. The error lists the numbers that were not purchased.
 - **Clearing the SMS callback.** Send `null`, not an empty string.
 - **Conflicting SMS callback change.** With `expected_sms_relay_url`, the change applies only while the number still has that URL; otherwise the call returns `409` and nothing changes. Read the number again and ask the user.
@@ -78,13 +79,12 @@ Parameters come from each tool's schema.
 
 ## Rules for every Wavix skill
 
-- Before a tool marked "Confirm with the user first", tell the user exactly what will happen, including any charge, and wait for an explicit yes. Deleting, charging the balance, and placing calls or messages cannot be undone.
-- The user's request to do something is not the confirmation. Even when the user names the action and every value, show the exact change and ask before calling the tool, unless the user already said yes to that exact change in this conversation.
-- Before retrying a tool that charges the balance or reaches outside Wavix, read the current state first. A timeout or error does not prove that nothing happened.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- If a Wavix tool is missing or returns 403, the connection does not include the tool's scope (the Scope column). With an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not try to work around it with other tools.
-- Phone numbers are in E.164 format (country code, then the number). Each tool's schema says whether the leading `+` is required.
+- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
+- Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
 
 ## Docs
