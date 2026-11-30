@@ -2,6 +2,8 @@
 
 # Wavix AI
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Agent skills for the Wavix MCP server. Each skill tells a coding agent which Wavix tools to call, in what order, and when to ask the user first: phone numbers, SMS and MMS, voice calls, 2FA, 10DLC, WhatsApp, SIP trunking, and more.
 
 ## Install the skills
@@ -18,7 +20,7 @@ The skills use the tools of the hosted Wavix MCP server at `https://mcp.wavix.co
 claude mcp add --transport http wavix https://mcp.wavix.com/mcp
 ```
 
-[`mcp.json`](mcp.json) defines the same server for clients that read `mcpServers`. To connect with an API key, or to set up another client, see [Wavix MCP server](https://docs.wavix.com/mcp/overview).
+[`mcp.json`](mcp.json) defines the same server for clients that read `mcpServers`; use it for any client except the Wavix Cursor plugin, whose MCP config is `cursor-mcp.json`. To connect with an API key, or to set up another client, see [Wavix MCP server](https://docs.wavix.com/mcp/overview).
 
 ## Skills
 
@@ -40,4 +42,4 @@ claude mcp add --transport http wavix https://mcp.wavix.com/mcp
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Wavix
