@@ -7,11 +7,11 @@ This repository holds [Agent Skills](https://agentskills.io/specification) for t
 ## Using the skills
 
 - Before calling Wavix MCP tools, load the skill whose description matches the task. A skill that calls tools lists them, the scope each one needs, and which calls need the user's confirmation.
-- The MCP server is `https://mcp.wavix.com/mcp`, defined in [`mcp.json`](mcp.json). Client setup: https://docs.wavix.com/mcp/overview.
+- The MCP server is `https://mcp.wavix.com/mcp`, defined in [`mcp.json`](mcp.json); other clients use that file. [`cursor-mcp.json`](cursor-mcp.json) is the MCP config of the Wavix Cursor plugin: it adds a header that marks connections made through the plugin. The plugin's manifest is [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json); it uses `cursor-mcp.json`, the skills under `skills/`, and the logo `assets/logo.png`. Client setup: https://docs.wavix.com/mcp/overview.
 
 ## Changing the skills
 
-The skills under `skills/` and the root `README.md`, `AGENTS.md`, and `mcp.json` are generated and replaced by the next sync, so edits made to them here are lost. To report a mistake in a skill, open an issue.
+The skills under `skills/` and the root `.cursor-plugin/plugin.json`, `AGENTS.md`, `README.md`, `assets/logo.png`, `cursor-mcp.json`, and `mcp.json` are generated and replaced by the next sync, so edits made to them here are lost. To report a mistake in a skill, open an issue.
 
 ## Skills
 

@@ -1,0 +1,12 @@
+{
+  "name": "wavix",
+  "displayName": "Wavix",
+  "description": "Connect the Wavix MCP server and add the Wavix agent skills: phone numbers, SMS and MMS, voice calls, 2FA, 10DLC, WhatsApp, SIP trunking, and more.",
+  "author": { "name": "Wavix" },
+  "homepage": "https://docs.wavix.com/mcp/overview",
+  "repository": "https://github.com/Wavix/ai",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": ["wavix", "mcp", "sms", "voice", "2fa", "whatsapp", "sip", "telephony"],
+  "mcpServers": "./cursor-mcp.json"
+}

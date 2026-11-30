@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "wavix": {
+      "type": "http",
+      "url": "https://mcp.wavix.com/mcp",
+      "headers": {
+        "x-wavix-mcp-source": "cursor-plugin"
+      }
+    }
+  }
+}
