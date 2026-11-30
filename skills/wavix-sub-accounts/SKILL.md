@@ -1,6 +1,6 @@
 ---
 name: wavix-sub-accounts
-description: Create and manage Wavix sub-accounts under a master account - for example one per reseller customer - rename them, set their default webhooks for inbound messages and delivery reports, suspend or re-enable them, and read a sub-account's billing transactions for a date range. Use when the user wants to add a customer as a sub-account, list or find their sub-accounts, get a new sub-account's API key, change a sub-account's SMS or delivery report webhook, suspend or reactivate a sub-account, or see what a sub-account was charged. Load this skill before calling the Wavix MCP tools sub_accounts_*.
+description: Create and manage Wavix sub-accounts under a master account - for example one per reseller customer - rename them, set their default webhooks for inbound messages and delivery reports, suspend or re-enable them, and read a sub-account's billing transactions for a date range. Use when the user wants to add a customer as a sub-account, list or find their sub-accounts, change a sub-account's SMS or delivery report webhook, suspend or reactivate a sub-account, or see what a sub-account was charged. Load this skill before calling the Wavix MCP tools sub_accounts_*.
 metadata:
   author: wavix
   generated: 'true'
@@ -17,7 +17,7 @@ Create and manage sub-accounts under the user's master account and read what eac
 1. List the existing sub-accounts. If one already exists for this customer, use it instead of creating a duplicate.
 2. Ask the user for the sub-account name.
 3. Ask whether to set default webhooks: `sms_endpoint` receives inbound messages, and `dlr_endpoint` receives delivery reports.
-4. Create the sub-account. The result contains its generated `api_key`. This is the only time the full key is returned: later reads show only `redacted_api_key`, its last 4 characters. Give it to the user now and remind them to store it securely and never share it publicly.
+4. Create the sub-account. Through these tools the result shows only `redacted_api_key`, the last 4 characters of the new key; the full `api_key` is never returned here. Give the user the sub-account `id` and those 4 characters, and tell them the full key is not shown through this connection. Never present the 4 characters as the key.
 
 ## Manage a sub-account
 
