@@ -20,7 +20,11 @@ The skills use the tools of the hosted Wavix MCP server at `https://mcp.wavix.co
 claude mcp add --transport http wavix https://mcp.wavix.com/mcp
 ```
 
-[`mcp.json`](mcp.json) defines the same server for clients that read `mcpServers`; use it for any client except the Wavix Cursor plugin, whose MCP config is `cursor-mcp.json`. To connect with an API key, or to set up another client, see [Wavix MCP server](https://docs.wavix.com/mcp/overview).
+[`mcp.json`](mcp.json) defines the same server for clients that read `mcpServers`; use it for any client except the Wavix Cursor plugin, which uses `cursor-mcp.json`. To connect with an API key, or to set up another client, see [Wavix MCP server](https://docs.wavix.com/mcp/overview).
+
+## Use the Cursor plugin
+
+This repository is also the Wavix plugin for Cursor: it adds the hosted Wavix MCP server and the skills below. Install **Wavix** from the Cursor Marketplace, then sign in to your Wavix account when Cursor asks. There is nothing to configure and no API key to set.
 
 ## Skills
 

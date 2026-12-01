@@ -1,6 +1,7 @@
 {
   "name": "wavix",
   "displayName": "Wavix",
+  "version": "1.0.0",
   "description": "Connect the Wavix MCP server and add the Wavix agent skills: phone numbers, SMS and MMS, voice calls, 2FA, 10DLC, WhatsApp, SIP trunking, and more.",
   "author": { "name": "Wavix" },
   "homepage": "https://docs.wavix.com/mcp/overview",
