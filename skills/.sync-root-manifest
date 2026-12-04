@@ -1,6 +1,5 @@
+.cursor-plugin/mcp.json
 .cursor-plugin/plugin.json
 AGENTS.md
 README.md
-assets/logo.png
-cursor-mcp.json
-mcp.json
+assets/logo.svg

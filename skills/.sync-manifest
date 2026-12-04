@@ -1,5 +1,6 @@
 wavix-2fa-otp
 wavix-ai-voice-agent
+wavix-api-integration
 wavix-cdrs-recordings-analytics
 wavix-getting-started
 wavix-number-validation
@@ -10,4 +11,5 @@ wavix-sub-accounts
 wavix-troubleshooting
 wavix-us-10dlc
 wavix-voice-calls
+wavix-webhooks
 wavix-whatsapp

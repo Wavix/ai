@@ -1,6 +1,6 @@
 ---
 name: wavix-us-10dlc
-description: Explain US A2P 10DLC registration on Wavix - the order of Brand registration, optional vetting, Campaign registration, and linking phone numbers - what each step needs, what each status means, and where the user completes it (Wavix portal or 10DLC API). This skill only guides; the user submits every step. Use when the user asks how to send SMS from US local numbers, what 10DLC is, how to register a Brand or Campaign, why a Brand is UNVERIFIED, why a Campaign is pending or declined, or why messages from a US local number are blocked as an inactive Campaign. Load this skill before calling the Wavix MCP tools ten_dlc_*; it explains which steps the user performs and what the agent may only read.
+description: Explain US A2P 10DLC registration on Wavix, with the order of Brand registration, optional vetting, Campaign registration, and linking phone numbers, what each step needs, what each status means, and where the user completes it (Wavix portal or 10DLC API). This skill only guides; the user submits every step. Use when the user asks how to send SMS from US local numbers, what 10DLC is, how to register a Brand or Campaign, why a Brand is UNVERIFIED, why a Campaign is pending or declined, or why messages from a US local number are blocked as an inactive Campaign. Load this skill before calling the Wavix MCP tools ten_dlc_*; it explains which steps the user performs and what the agent may only read.
 metadata:
   author: wavix
   generated: 'true'
@@ -10,11 +10,11 @@ metadata:
 
 # Wavix US 10DLC registration
 
-Guide the user through registering a 10DLC Brand and Campaign so they can send A2P messages from US local 10-digit numbers.
+Guide the user through registering a 10DLC Brand and Campaign so they can send application-to-person (A2P) messages from US local 10-digit numbers.
 
 ## Read the status, do not submit
 
-Read the account's Brands, their Campaigns, and the linked numbers to see where the registration stands and what TCR said, then explain the next step. The user performs every step that submits or changes something, in the Wavix portal (https://app.wavix.com) or through the 10DLC API. Several steps charge fees, and the Brand registration fee is non-refundable, so never submit a Brand, vetting, Campaign, or number link yourself.
+Read the account's Brands, their Campaigns, and the linked numbers to see where the registration stands and what The Campaign Registry (TCR) said, then explain the next step. The user performs every step that submits or changes something, in the Wavix portal (https://app.wavix.com) or through the 10DLC API. Several steps charge fees, and the Brand registration fee is non-refundable, so never submit a Brand, vetting, Campaign, or number link yourself.
 
 ## When 10DLC is needed
 
@@ -24,7 +24,7 @@ Before the Campaign step, the account needs an active US local phone number. Car
 
 ## Order of steps
 
-1. **Register the Brand.** The user gives the company's legal identity: legal name, EIN (US) or Tax ID, address, contact details, and entity type. The Campaign Registry (TCR) verifies the EIN or Tax ID, legal name, and legal address, so they must match official records exactly. Submitting charges a non-refundable Brand registration fee.
+1. **Register the Brand.** The user gives the company's legal identity: legal name, EIN (US) or Tax ID, address, contact details, and entity type. TCR verifies the EIN or Tax ID, legal name, and legal address, so they must match official records exactly. Submitting charges a non-refundable Brand registration fee.
    - **Quick** registration is for sole proprietors without an EIN or Tax ID. It allows a single 10DLC number and low throughput.
    - **Standard** registration needs full company details and gives higher throughput.
 2. **Vetting (optional).** External vetting can unlock special use cases, raise throughput, or help a Brand pass verification. Providers are `AEGIS`, `CV`, and `WMC`. It charges a vetting fee. An existing external vetting can be imported instead.
@@ -39,6 +39,10 @@ To be notified of status changes, the user can subscribe 10DLC webhooks for `bra
 - **Campaign:** `REVIEW`, `APPROVED` (can send), `DECLINED` (rejected in review), `DELETED`, `EXPIRED` (registration lapsed), `SUSPENDED` (blocked from sending), `PORTED_OUT` (moved to another provider).
 - **Number:** only numbers with status `APPROVED` can be used as Sender IDs.
 
+## In your code
+
+To follow Brand, Campaign, and number status changes in an application, subscribe to the `brand`, `campaign`, and `number` 10DLC events instead of polling: Wavix sends them to the subscription's URL (wavix-webhooks).
+
 ## Pitfalls
 
 - **Brand is `UNVERIFIED`.** Correct the legal name, address, or EIN/Tax ID and resubmit. If the details are already correct, the user can file an identity appeal with supporting evidence.
@@ -52,14 +56,18 @@ To be notified of status changes, the user can subscribe 10DLC webhooks for `bra
 
 ## Tools
 
-This skill is guidance only. Read-only Wavix tools may be used to check the current state; for every step that creates, changes, or deletes something, explain it and let the user perform it.
+This skill is guidance only. Use read-only Wavix tools only to check the current state; for every step that creates, changes, or deletes something, explain it and let the user perform it.
+
+## Related skills
+
+- wavix-webhooks
 
 ## Rules for every Wavix skill
 
-- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, placing a call, and sending a message cannot be undone.
 - A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- A `403` usually means the connection lacks the tool's scope (the Scope column of the Tools table, when the skill has one); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API keys**. With OAuth, the user revokes the app under **Administration** → **Connected apps** and connects again. If a tool is missing over OAuth, the cause is the same. If a tool is missing with an API key, refresh the connection or restart the client first.
 - When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
 - Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
