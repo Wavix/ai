@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix SIP trunking
 
 A SIP trunk connects the user's IP-PBX or calling platform to Wavix to make and receive calls.

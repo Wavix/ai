@@ -1,5 +1,3 @@
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix AI
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

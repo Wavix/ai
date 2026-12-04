@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix phone numbers
 
 Find, buy, configure, and release phone numbers on a Wavix account.

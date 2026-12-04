@@ -1,7 +1,7 @@
 {
   "name": "wavix",
   "displayName": "Wavix",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Adds the Wavix MCP server and the Wavix agent skills to Cursor: phone numbers, SMS and MMS, voice calls, 2FA, US 10DLC, WhatsApp, SIP trunking, and more.",
   "author": { "name": "Wavix" },
   "homepage": "https://docs.wavix.com/mcp/overview",

@@ -1,5 +1,3 @@
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Send a first request
 
 Each example sends one real SMS that the account is billed for, so confirm with the user before running one. It prints the result or the error. The examples read the API key, the sender, and the recipient from environment variables, so they run as pasted:

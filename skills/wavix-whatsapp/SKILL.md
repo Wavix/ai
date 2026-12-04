@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix WhatsApp
 
 Send WhatsApp messages from the user's registered senders and track templates and delivery. WhatsApp on Wavix is in preview.

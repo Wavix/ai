@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Get started with Wavix
 
 Connect to Wavix, check the account, and pick the skill that fits the task.

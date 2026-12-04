@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix CDRs, recordings, and call analytics
 
 Look up past calls, their recordings, and what was said on them.
