@@ -9,11 +9,11 @@ This repository holds [Agent Skills](https://agentskills.io/specification) for W
 - Before calling Wavix MCP tools, load the skill whose description matches the task. A skill that calls tools lists them, the scope each one needs, and which calls need the user's confirmation.
 - To write code that calls the Wavix API, load `wavix-api-integration` first, then the skill for the task. Its API and SDK table gives the endpoint and the SDK method of each call. The code authenticates with an API key and doesn't use the MCP server.
 - The Wavix MCP server is `https://mcp.wavix.com/mcp`. Client setup: https://docs.wavix.com/mcp/overview.
-- Plugin manifests live in folders named after their client, such as `.cursor-plugin/`; they point at the same `skills/` folder.
+- The root `plugin.json` and `mcp.json` make this repository an [Agent Plugins](https://agent-plugins.org/specification) plugin. Manifests for one client live in folders named after that client, such as `.cursor-plugin/`. All of them use the same `skills/` folder.
 
 ## Changing the skills
 
-The skills under `skills/` and the files `.cursor-plugin/mcp.json`, `.cursor-plugin/plugin.json`, `AGENTS.md`, `README.md`, and `assets/logo.svg` are generated and replaced by the next sync, so edits made to them here are lost. To report a mistake in a skill, open an issue.
+The skills under `skills/` and the files `.cursor-plugin/mcp.json`, `.cursor-plugin/plugin.json`, `AGENTS.md`, `README.md`, `assets/logo.svg`, `mcp.json`, and `plugin.json` are generated and replaced by the next sync, so edits made to them here are lost. To report a mistake in a skill, open an issue.
 
 ## Skills
 

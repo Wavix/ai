@@ -26,6 +26,7 @@ To work in your Wavix account, the skills use the tools of the hosted Wavix Mode
 
 A plugin installs the skills and connects the Wavix MCP server in one step. This repository holds the plugin for:
 
+- Clients that read [Agent Plugins](https://agent-plugins.org/specification): [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json)
 - Cursor: [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json)
 
 ## Skills
