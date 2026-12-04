@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Integrate with the Wavix API
 
 Set up what every Wavix integration shares: the API key, the client, error handling, and the sandbox. The skill for each task, such as wavix-sms-mms, names the calls that task needs: see What the API covers.

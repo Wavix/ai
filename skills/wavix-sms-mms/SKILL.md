@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix SMS and MMS
 
 Send text and media messages, and track what happens to them.

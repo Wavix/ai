@@ -1,5 +1,3 @@
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix AI
 
 This repository holds [Agent Skills](https://agentskills.io/specification) for Wavix, one directory per skill under `skills/`. A skill that calls tools has a Tools table; each tool's own description comes from the Wavix Model Context Protocol (MCP) server. A guide skill, such as `wavix-us-10dlc`, has no Tools table: the user performs the steps that change something, and the agent only reads. A skill with more detail than fits in its `SKILL.md` keeps it in `references/` next to it and lists those files under **References**.

@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix US 10DLC registration
 
 Guide the user through registering a 10DLC Brand and Campaign so they can send application-to-person (A2P) messages from US local 10-digit numbers.

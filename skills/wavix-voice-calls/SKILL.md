@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix voice calls
 
 Place, answer, and control phone calls, and launch approved voice campaign calls.

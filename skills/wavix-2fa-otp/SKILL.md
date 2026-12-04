@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix 2FA and OTP
 
 Send a one-time passcode to a phone number and check the code the user enters.

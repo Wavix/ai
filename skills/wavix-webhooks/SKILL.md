@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Receive Wavix webhooks
 
 Wavix tells an application about events by sending an HTTP `POST` with a JSON body to a URL the user sets. Many results arrive this way: a `2xx` response to a send or a call means Wavix accepted it, and the delivery or call outcome comes later.

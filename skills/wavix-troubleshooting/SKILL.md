@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Troubleshoot failed Wavix requests
 
 Turn a failed Wavix request into a cause and a next step.

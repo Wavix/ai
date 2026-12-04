@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix AI voice agent
 
 Connect an AI agent to Wavix phone calls so it can listen and talk to callers in real time.

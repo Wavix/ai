@@ -6,8 +6,6 @@ metadata:
   generated: 'true'
 ---
 
-<!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
-
 # Wavix sub-accounts
 
 Create and manage sub-accounts under the user's main account and read what each one was charged.
