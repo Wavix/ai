@@ -1,6 +1,6 @@
 ---
 name: wavix-getting-started
-description: Connect an AI client to the Wavix MCP server (OAuth sign-in or an API key as a Bearer token), check the account balance, profile, API keys, and financial statements, update the profile, create, change, or delete API keys, and find the right Wavix skill for SMS and MMS, US 10DLC, buying numbers, AI voice agents, voice calls, 2FA, WhatsApp, SIP trunking, call records and recordings, sub-accounts, number validation, troubleshooting, calling the API from code, and webhooks. First stop for any Wavix task. Use when the user is new to Wavix, asks what Wavix can do or where to start, wants to connect or sign in to Wavix, asks about their balance or recent charges, or the request does not clearly match another Wavix skill. Load this skill before calling the Wavix MCP tools profile_*, api_keys_*, billing_transactions_*, billing_invoices_*.
+description: Connect an AI client to the Wavix MCP server (OAuth sign-in or an API key as a Bearer token), check the account balance, profile, API keys, and financial statements, update the profile, and create, change, or delete API keys. Use when the user is new to Wavix, asks what Wavix can do or where to start, wants to connect or sign in to Wavix, asks about their balance, recent charges, or API keys, or the request doesn't clearly match another Wavix skill. Load this skill before calling the Wavix MCP tools profile_*, api_keys_*, billing_transactions_*, billing_invoices_*.
 metadata:
   author: wavix
   generated: 'true'

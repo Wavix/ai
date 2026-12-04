@@ -20,10 +20,8 @@ Look up past calls, their recordings, and what was said on them.
 
 ## Get a recording
 
-1. With the call ID, `call_recording_get_by_call` (scope `recordings:read`) returns the recording's `download_url` directly.
-2. Otherwise list recordings filtered by date range, number, call ID (`call_uuid`), or SIP trunk, and retrieve the recording by its `id` to get its download URL.
-
-The recording and file tools return a `download_url`, not the file. When the result's `note` says the URL is pre-signed, fetch it without auth; otherwise fetch it with the same API key or token.
+1. With the call ID, `call_recording_get_by_call` (scope `recordings:read`) returns the recording's `download_url`, not the file. When its `note` says the URL is pre-signed, fetch it without auth; otherwise fetch it with the same API key or token.
+2. Otherwise list recordings filtered by date range, number, call ID (`call_uuid`), or SIP trunk, and retrieve the recording by its `id`. The recording's `url` is the link to the file.
 
 ## Read and search transcriptions
 
@@ -40,7 +38,7 @@ Speech Analytics results for an uploaded audio file are read by the `request_id`
 
 1. Retrieve the result. A `202` response with status `pending` means it is not ready; wait the `poll_after` seconds and try again.
 2. The result has a transcript per channel, turns with sentiment, a `transcription_score`, and a `transcription_summary`. A score from 1.0 to 3.0 means a negative conversation; 4.0 to 5.0 means positive.
-3. `speech_analytics_file_get` (scope `calls:read`) returns a `download_url` for the original audio file of a `request_id`.
+3. `speech_analytics_file_get` (scope `calls:read`) returns a `download_url` for the original audio file of a `request_id`. Fetch it as its `note` says, the same way as a recording.
 4. Retranscribing a file replaces its existing transcript. Confirm first.
 
 ## In your code
@@ -97,9 +95,7 @@ In code, each tool is this API endpoint and SDK method (setup: wavix-api-integra
 | `speech_analytics_retranscribe` | `PUT /v1/speech-analytics/{request_id}` | `client.speechAnalytics.retranscribe` |
 | API only | `GET /v1/cdrs/all` | — |
 | API only | `GET /v1/cdrs/{call_id}/transcription` | `client.cdrs.transcription.get` |
-| API only | `GET /v1/recordings/{call_id}` | `client.callRecording.getByCall` |
 | API only | `POST /v1/speech-analytics` | `client.speechAnalytics.create` |
-| API only | `GET /v1/speech-analytics/{request_id}/file` | `client.speechAnalytics.file.get` |
 
 — means the SDKs can't read the response yet: send the HTTP request to the endpoint instead.
 
