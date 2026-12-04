@@ -1,6 +1,6 @@
 ---
 name: wavix-getting-started
-description: First stop for any Wavix task. Explains how to connect an AI client to the Wavix MCP server (OAuth sign-in or an API key as a Bearer token), checks the account balance, profile, and API keys, and points to the right Wavix skill for SMS and MMS, US 10DLC, buying numbers, AI voice agents, voice calls, 2FA, WhatsApp, SIP trunking, call records and recordings, sub-accounts, number validation, and troubleshooting. Use when the user is new to Wavix, asks what Wavix can do or where to start, wants to connect or sign in to Wavix, asks about their balance or recent charges, or the request does not clearly match another Wavix skill. Load this skill before calling the Wavix MCP tools profile_*, api_keys_*, billing_transactions_*.
+description: Connect an AI client to the Wavix MCP server (OAuth sign-in or an API key as a Bearer token), check the account balance, profile, API keys, and financial statements, update the profile, create, change, or delete API keys, and find the right Wavix skill for SMS and MMS, US 10DLC, buying numbers, AI voice agents, voice calls, 2FA, WhatsApp, SIP trunking, call records and recordings, sub-accounts, number validation, troubleshooting, calling the API from code, and webhooks. First stop for any Wavix task. Use when the user is new to Wavix, asks what Wavix can do or where to start, wants to connect or sign in to Wavix, asks about their balance or recent charges, or the request does not clearly match another Wavix skill. Load this skill before calling the Wavix MCP tools profile_*, api_keys_*, billing_transactions_*, billing_invoices_*.
 metadata:
   author: wavix
   generated: 'true'
@@ -8,7 +8,7 @@ metadata:
 
 <!-- Generated file. Do not edit: changes are overwritten by the next sync. -->
 
-# Getting started with Wavix
+# Get started with Wavix
 
 Connect to Wavix, check the account, and pick the skill that fits the task.
 
@@ -26,28 +26,38 @@ Connect to Wavix, check the account, and pick the skill that fits the task.
 - Manage sub-accounts: **wavix-sub-accounts**.
 - Check numbers before sending: **wavix-number-validation**.
 - Find out why a message or call failed: **wavix-troubleshooting**.
+- Call Wavix from the user's own code (API key, SDKs, errors, sandbox): **wavix-api-integration**.
+- Receive Wavix webhooks in an application: **wavix-webhooks**.
 
 ## Connect
 
 The MCP server is at `https://mcp.wavix.com/mcp`. There are two ways to sign in:
 
-- **OAuth.** The user signs in to Wavix in the browser and approves a consent screen at `app.wavix.com`. Each section gets **No access**, **Read**, or **Write**. Use it where the client supports it.
-- **API key.** The user creates a key in the Wavix portal under **Administration** → **API Keys** and sends it as `Authorization: Bearer <key>`. A **Restricted** key can limit each resource.
+- **OAuth.** The user signs in to their Wavix account in the browser and approves access on the consent screen at `app.wavix.com`, choosing a permission level for each group. Use it where the client supports it.
+- **API key.** The user creates a key in the Wavix portal under **Administration** → **API keys** and adds it to the client, which sends it as `Authorization: Bearer your_api_key`. A **Restricted** key can limit each resource.
 
 ## Check the account
 
 1. Read the account settings for the current balance and the global limits.
 2. Read the profile for the account details.
 3. List transactions for a date range to see recent charges and top-ups.
-4. To add funds, send the user to the Wavix portal at https://app.wavix.com. There is no tool for it.
+4. List the financial statements to find the one for a billing period. There is no MCP tool for a statement's PDF: code downloads it through the API.
+5. To add funds, send the user to the Wavix portal at https://app.wavix.com. There is no tool for it.
+
+## Manage API keys and the profile
+
+- Create a key only when the user asks for one. The result holds the key's `value` once, and later reads return only `redacted_value`: give the value to the user right away to store securely.
+- For a production key, suggest restricting it to the resources it needs and to the server's IP addresses in `permitted_ips` (wavix-api-integration).
+- Deleting a key can't be undone. Every request made with it then returns `401`.
+- Before updating the profile, read it, show the user each old and new value, and wait for a yes.
 
 ## Pitfalls
 
-- **New accounts start in the sandbox.** Sandbox API access is rolling out gradually, so not every new account has it yet. Messages and calls go only to the verified number on the account. SMS gets a `[WAVIX TRIAL]` prefix. Buying numbers does not work. To leave the sandbox, Wavix reviews the account, and then the user selects an account level in the portal.
-- **A tool is missing under OAuth.** Tools outside the granted permissions are not listed at all. To widen access, the user revokes the app under **My Account** → **Connected apps** and connects again.
-- **API key tools are never available over OAuth.** Listing API keys needs a connection made with an API key.
+- **New accounts start in the sandbox.** Sandbox API access is rolling out gradually, so not every new account has it yet. Messages and calls go only to the verified number on the account. SMS gets a `[WAVIX TRIAL]` prefix. Buying numbers does not work. To leave the sandbox, Wavix reviews the account, and then the user selects an account level in the Wavix portal.
+- **A tool is missing under OAuth.** Tools outside the granted permissions are not listed at all. To widen access, the user revokes the app under **Administration** → **Connected apps** and connects again.
+- **API key tools are never available over OAuth.** Listing, creating, changing, and deleting API keys needs a connection made with an API key.
 - **A tool is listed but the call is refused.** The client has a stale tool list. Restart the client.
-- **Every call returns 401 with an API key.** The key is inactive, deleted, or mistyped. Check it under **Administration** → **API Keys**.
+- **Every call returns 401 with an API key.** The key is inactive, deleted, or mistyped. Check it under **Administration** → **API keys**.
 - **Write access spends money.** Sending messages, placing calls, and buying numbers charge the balance. Over MCP these actions first return a preview, and the charge happens only after the preview is approved.
 
 ## Tools
@@ -60,11 +70,36 @@ Parameters come from each tool's schema.
 | `profile_config_get` | Retrieve account settings | `account:read` | Read-only | - |
 | `api_keys_list` | List API keys | - | Read-only | - |
 | `billing_transactions_list` | List transactions | `billing:read` | Read-only | - |
+| `api_keys_create` | Create an API key | - | Changes account data | Show the user what will change |
+| `api_keys_update` | Update an API key | - | Changes account data | Show the user what will change |
+| `api_keys_delete` | Delete an API key | - | Cannot be undone | Confirm with the user first |
+| `profile_update` | Update a profile | `account:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
+| `billing_invoices_list` | List financial statements | `billing:read` | Read-only | - |
+
+## API and SDK
+
+In code, each tool is this API endpoint and SDK method (setup: wavix-api-integration). The method is named as in the Node.js SDK; wavix-api-integration shows the name in Python, Ruby, and Go. Each call takes the tool's parameters, named as in the SDK's `reference.md`.
+
+| MCP tool | API | SDK method |
+|---|---|---|
+| `profile_get` | `GET /v1/profile` | `client.profile.get` |
+| `profile_config_get` | `GET /v1/profile/config` | `client.profile.config.get` |
+| `api_keys_list` | `GET /v1/api-keys` | `client.apiKeys.list` |
+| `billing_transactions_list` | `GET /v1/billing/transactions` | `client.billing.transactions.list` |
+| `api_keys_create` | `POST /v1/api-keys` | `client.apiKeys.create` |
+| `api_keys_update` | `PATCH /v1/api-keys/{id}` | `client.apiKeys.update` |
+| `api_keys_delete` | `DELETE /v1/api-keys/{id}` | `client.apiKeys.delete` |
+| `profile_update` | `PUT /v1/profile` | `client.profile.update` |
+| `billing_invoices_list` | `GET /v1/billing/invoices` | `client.billing.invoices.list` |
+| API only | `GET /v1/billing/invoices/{id}` | `client.billing.invoices.download` |
+
+API only means the call has no MCP tool: it is made from code.
 
 ## Related skills
 
 - wavix-2fa-otp
 - wavix-ai-voice-agent
+- wavix-api-integration
 - wavix-cdrs-recordings-analytics
 - wavix-number-validation
 - wavix-numbers-buy-configure
@@ -74,14 +109,15 @@ Parameters come from each tool's schema.
 - wavix-troubleshooting
 - wavix-us-10dlc
 - wavix-voice-calls
+- wavix-webhooks
 - wavix-whatsapp
 
 ## Rules for every Wavix skill
 
-- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, and placing calls or messages cannot be undone.
+- A tool marked "Confirm with the user first" is called first without `confirmation_token`: that call changes and charges nothing and returns a preview with a `confirmation_token`. Show the preview and any charge, and wait for an explicit yes in the user's next message: the request itself is not that yes, even when it names every value. Then call again with the same arguments and the token. Never pass a token the user has not approved; if any argument changes, get a new preview. Deleting, charging the balance, placing a call, and sending a message cannot be undone.
 - A timeout or error does not prove that nothing happened. Read the current state before retrying a tool that charges the balance or reaches outside Wavix.
 - A successful response means Wavix accepted the request, not that a message or call was delivered. Check the status or the delivery events.
-- A `403` usually means the connection lacks the tool's scope (the Scope column); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API Keys**. With OAuth, the user revokes the app under **My Account** → **Connected apps** and connects again. A tool missing over OAuth has the same cause; with an API key, refresh the connection or restart the client first.
+- A `403` usually means the connection lacks the tool's scope (the Scope column of the Tools table, when the skill has one); it can also mean the feature is disabled for the account (wavix-troubleshooting). For a missing scope: with an API key, the user widens the key in the Wavix portal under **Administration** → **API keys**. With OAuth, the user revokes the app under **Administration** → **Connected apps** and connects again. If a tool is missing over OAuth, the cause is the same. If a tool is missing with an API key, refresh the connection or restart the client first.
 - When a step needs a person (a Wavix administrator's approval or an action in the Wavix portal at https://app.wavix.com), say so and stop. Do not work around it with other tools.
 - Phone numbers are in E.164 format; each tool's schema says whether the leading `+` is required.
 - Take every value from the user, a previous tool result, or the docs below. Do not guess IDs, numbers, or settings.
