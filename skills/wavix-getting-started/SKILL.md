@@ -70,7 +70,7 @@ Parameters come from each tool's schema.
 | `billing_transactions_list` | List transactions | `billing:read` | Read-only | - |
 | `api_keys_update` | Update an API key | - | Changes account data | Show the user what will change |
 | `api_keys_delete` | Delete an API key | - | Cannot be undone | Confirm with the user first |
-| `profile_update` | Update a profile | `account:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
+| `profile_update` | Update a profile | `account:write` | Overwrites current values, reaches outside Wavix | Confirm with the user first |
 | `billing_invoices_list` | List financial statements | `billing:read` | Read-only | - |
 
 ## API and SDK

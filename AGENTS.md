@@ -17,7 +17,7 @@ The skills under `skills/` and the files `.cursor-plugin/mcp.json`, `.cursor-plu
 
 | Skill | What it does |
 |---|---|
-| [wavix-2fa-otp](skills/wavix-2fa-otp/SKILL.md) | Send one-time passcodes (OTP) over SMS or voice with the Wavix 2FA API, check the code the user enters, resend it on another channel, cancel a verification, and review a 2FA service's verifications and their events. |
+| [wavix-2fa-otp](skills/wavix-2fa-otp/SKILL.md) | Send one-time passcodes (OTP) over SMS or voice with the Wavix 2FA API, resend a code on another channel, cancel a verification, review a 2FA service's verifications and their events, and check codes in an application. |
 | [wavix-ai-voice-agent](skills/wavix-ai-voice-agent/SKILL.md) | Build an AI voice agent on Wavix phone calls. |
 | [wavix-api-integration](skills/wavix-api-integration/SKILL.md) | Set up code that calls the Wavix API, from creating and restricting an API key and authenticating with a Bearer token to installing the official Wavix SDK for Node.js, Python, Ruby, or Go, handling errors, retries, rate limits, and pagination, and testing in the sandbox. |
 | [wavix-cdrs-recordings-analytics](skills/wavix-cdrs-recordings-analytics/SKILL.md) | Find past Wavix calls in call detail records (CDRs), get call recordings, read call transcriptions and summaries, search transcriptions for keywords or phrases, request a new transcription of a recorded call, and read Speech Analytics results for uploaded audio files. |
