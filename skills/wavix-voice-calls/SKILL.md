@@ -66,7 +66,7 @@ Parameters come from each tool's schema.
 | `call_control_answer` | Answer a call | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_control_get` | Retrieve a call | `calls:read` | Read-only | - |
 | `call_control_list` | List active calls | `calls:read` | Read-only | - |
-| `call_control_update` | Update a call | `calls:write` | Cannot be undone | Confirm with the user first |
+| `call_control_update` | Update a call | `calls:write` | Overwrites current values | Confirm with the user first |
 | `call_control_delete` | End a call | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_control_audio_play` | Play audio | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_control_audio_stop` | Stop audio playback | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |

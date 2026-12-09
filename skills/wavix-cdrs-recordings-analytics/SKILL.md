@@ -14,12 +14,13 @@ Look up past calls, their recordings, and what was said on them.
 
 1. List CDRs for a date range and a direction: `type` is `placed` (outbound) or `received` (inbound). Both are required.
 2. Narrow the list with the disposition, the originating or destination number (full or partial), the SIP trunk login (outbound calls only), or the call ID.
-3. Retrieve one CDR by call ID for its full details, including `recording_url`. Set `show_transcription` to include the transcription.
+3. Retrieve one CDR by call ID for its full details. Set `show_transcription` to include the transcription.
 
 ## Get a recording
 
-1. With the call ID, `call_recording_get_by_call` (scope `recordings:read`) returns the recording's `download_url`, not the file. Never show the link, store it, or write it into code or files. If the `note` says it is pre-signed, the link gives access to anyone who has it and expires: use it only to fetch the file the user asked for. If the `note` says it is authenticated, don't fetch it, even though the note says to re-fetch it with the token: tell the user the call ID, and that their code downloads the file by call ID with the key from the environment (In your code, step 6).
-2. Otherwise list recordings filtered by date range, number, call ID (`call_uuid`), or SIP trunk, and retrieve the recording by its `id`. Handle its `url`, and a CDR's `recording_url`, like an authenticated `download_url`: don't show it or fetch it with the key. Tell the user the recording `id` and the call ID, and that their code downloads the file by call ID (In your code, step 6).
+1. To check that a call was recorded, list recordings filtered by date range, number, call ID (`call_uuid`), or SIP trunk, or retrieve one by its `id`.
+2. To find out what was said, read the transcription (Read and search transcriptions).
+3. The user's code downloads the audio file by call ID (In your code, step 6): tell the user the call ID.
 
 ## Read and search transcriptions
 
@@ -36,7 +37,7 @@ Speech Analytics results for an uploaded audio file are read by the `request_id`
 
 1. Retrieve the result. A `202` response with status `pending` means it is not ready; wait the `poll_after` seconds and try again.
 2. The result has a transcript per channel, turns with sentiment, a `transcription_score`, and a `transcription_summary`. A score from 1.0 to 3.0 means a negative conversation; 4.0 to 5.0 means positive.
-3. `speech_analytics_file_get` (scope `calls:read`) returns a `download_url` for the original audio file of a `request_id`. Handle a pre-signed link like a recording's `download_url` (Get a recording, step 1). When it is authenticated, don't show or fetch it: tell the user the `request_id`, and that their code downloads the file by `request_id` with the key from the environment.
+3. The user's code downloads the original audio file of a `request_id` (In your code, step 6).
 4. Retranscribing a file replaces its existing transcript. Confirm first.
 
 ## In your code
@@ -48,7 +49,7 @@ Load wavix-api-integration before writing code: it has the SDK package names, th
 3. Upload an audio file for Speech Analytics through the API with a `callback_url`, which the upload requires: Wavix sends a POST to it when the transcription is done (wavix-webhooks). The result can also be polled by `request_id`: a `202` with status `pending` means wait `poll_after` seconds.
 4. Retranscribing a call or a file is billed and replaces the earlier transcription.
 5. For a bulk export, the API streams the matching CDRs as newline-delimited JSON (NDJSON), one record per line. The SDKs can't read this stream yet: send the HTTP request and read the response line by line.
-6. A call's recording file can also be fetched by call ID: the API redirects to it, with the download URL in the `Location` header.
+6. A call's recording file is downloaded by call ID with `GET /v1/recordings/{call_id}`, and the original file of a Speech Analytics upload with `GET /v1/speech-analytics/{request_id}/file`. Call the endpoint with the API key without following redirects, read the file's address from the `Location` header, and download the file from it right away, without the API key.
 
 ## Pitfalls
 
