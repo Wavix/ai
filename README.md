@@ -1,6 +1,6 @@
 # Wavix AI
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![skills.sh](https://skills.sh/b/wavix/ai)](https://skills.sh/wavix/ai)
 
 Agent skills for Wavix. Each skill tells a coding agent how to get a Wavix task done: which steps to take, in what order, and when to ask you first. The agent can do the task in your Wavix account through the Wavix MCP server, or write the code that does it in your application. The skills cover phone numbers, SMS and MMS, voice calls, 2FA, US 10DLC, WhatsApp, SIP trunking, and more.
 
