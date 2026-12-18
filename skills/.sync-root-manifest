@@ -1,7 +1,9 @@
+.antigravity-plugin/plugin.json
 .cursor-plugin/mcp.json
 .cursor-plugin/plugin.json
 AGENTS.md
 README.md
 assets/logo.svg
 mcp.json
+mcp_config.json
 plugin.json

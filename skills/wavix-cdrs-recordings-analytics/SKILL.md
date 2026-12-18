@@ -48,7 +48,7 @@ Load wavix-api-integration before writing code: it has the SDK package names, th
 2. Call transcriptions are not instant; retrieve them later by call ID.
 3. Upload an audio file for Speech Analytics through the API with a `callback_url`, which the upload requires: Wavix sends a POST to it when the transcription is done (wavix-webhooks). The result can also be polled by `request_id`: a `202` with status `pending` means wait `poll_after` seconds.
 4. Retranscribing a call or a file is billed and replaces the earlier transcription.
-5. For a bulk export, the API streams the matching CDRs as newline-delimited JSON (NDJSON), one record per line. The SDKs can't read this stream yet: send the HTTP request and read the response line by line.
+5. For a bulk export, the API streams the matching CDRs as newline-delimited JSON (NDJSON), one record per line. In the Node.js, Python, and Go SDKs, the export method returns the CDRs one by one. In Ruby, send the HTTP request and read the response line by line.
 6. A call's recording file is downloaded by call ID with `GET /v1/recordings/{call_id}`, and the original file of a Speech Analytics upload with `GET /v1/speech-analytics/{request_id}/file`. Call the endpoint with the API key without following redirects, read the file's address from the `Location` header, and download the file from it right away, without the API key.
 
 ## Pitfalls
@@ -92,11 +92,9 @@ In code, each tool is this API endpoint and SDK method (setup: wavix-api-integra
 | `call_recording_delete` | `DELETE /v1/recordings/{id}` | `client.callRecording.delete` |
 | `speech_analytics_get` | `GET /v1/speech-analytics/{request_id}` | `client.speechAnalytics.get` |
 | `speech_analytics_retranscribe` | `PUT /v1/speech-analytics/{request_id}` | `client.speechAnalytics.retranscribe` |
-| API only | `GET /v1/cdrs/all` | — |
+| API only | `GET /v1/cdrs/all` | `client.cdrs.listAll` |
 | API only | `GET /v1/cdrs/{call_id}/transcription` | `client.cdrs.transcription.get` |
 | API only | `POST /v1/speech-analytics` | `client.speechAnalytics.create` |
-
-— means the SDKs can't read the response yet: send the HTTP request to the endpoint instead.
 
 API only means the call has no MCP tool: it is made from code.
 
