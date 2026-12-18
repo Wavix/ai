@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "wavix": {
+      "url": "https://mcp.wavix.com/mcp",
+      "headers": {
+        "x-wavix-mcp-source": "antigravity-plugin"
+      }
+    }
+  }
+}

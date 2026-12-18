@@ -42,7 +42,7 @@ Load wavix-api-integration before writing code: it has the SDK package names, th
 3. To receive replies, set the receiving number's `sms_relay_url` or the account's Inbound SMS webhook. The handler gets `message_id`, `from`, `to`, `message_body`, and `received_at`.
 4. A `4xx` response to the send is a request error to fix in code. A failure after sending arrives in the report's `error` field; the SMS troubleshooting guide explains each error.
 5. Sending an SMS has no idempotency key. Before resending after a timeout, list the outbound messages to that number since the first attempt to see whether it went out.
-6. For a bulk export, the API streams the matching messages as newline-delimited JSON (NDJSON), one message per line. The SDKs can't read this stream yet: send the HTTP request and read the response line by line.
+6. For a bulk export, the API streams the matching messages as newline-delimited JSON (NDJSON), one message per line. In the Node.js, Python, and Go SDKs, the export method returns the messages one by one. In Ruby, send the HTTP request and read the response line by line.
 
 ## Short links
 
@@ -94,9 +94,7 @@ In code, each tool is this API endpoint and SDK method (setup: wavix-api-integra
 | `sms_and_mms_messages_get` | `GET /v3/messages/{id}` | `client.smsAndMms.messages.get` |
 | `link_shortener_create` | `POST /v1/short-links` | `client.linkShortener.create` |
 | `link_shortener_metrics_list` | `GET /v1/short-links/metrics` | `client.linkShortener.metrics.list` |
-| API only | `GET /v3/messages/all` | — |
-
-— means the SDKs can't read the response yet: send the HTTP request to the endpoint instead.
+| API only | `GET /v3/messages/all` | `client.smsAndMms.messages.listAll` |
 
 API only means the call has no MCP tool: it is made from code.
 
