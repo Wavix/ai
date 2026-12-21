@@ -2,12 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "wavix",
   "displayName": "Wavix",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Adds the Wavix MCP server and the Wavix agent skills: phone numbers, SMS and MMS, voice calls, 2FA, US 10DLC, WhatsApp, SIP trunking, and more.",
   "author": { "name": "Wavix", "url": "https://wavix.com" },
   "homepage": "https://docs.wavix.com/ai/skills-and-plugins",
   "repository": "https://github.com/Wavix/ai",
   "license": "MIT",
-  "logo": "assets/logo.svg",
+  "logo": "assets/icon.svg",
+  "suggestedPrompts": ["What's my Wavix account balance?", "List my Wavix phone numbers", "Find available US phone numbers in Seattle"],
   "keywords": ["wavix", "mcp", "sms", "voice", "2fa", "whatsapp", "sip", "telephony"]
 }

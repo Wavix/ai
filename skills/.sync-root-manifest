@@ -3,6 +3,7 @@
 .cursor-plugin/plugin.json
 AGENTS.md
 README.md
+assets/icon.svg
 assets/logo.svg
 mcp.json
 mcp_config.json

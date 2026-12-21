@@ -11,7 +11,7 @@ This repository holds [Agent Skills](https://agentskills.io/specification) for W
 
 ## Changing the skills
 
-The skills under `skills/` and the files `.antigravity-plugin/plugin.json`, `.cursor-plugin/mcp.json`, `.cursor-plugin/plugin.json`, `AGENTS.md`, `README.md`, `assets/logo.svg`, `mcp.json`, `mcp_config.json`, and `plugin.json` are generated and replaced by the next sync, so edits made to them here are lost. To report a mistake in a skill, open an issue.
+The skills under `skills/` and the files `.antigravity-plugin/plugin.json`, `.cursor-plugin/mcp.json`, `.cursor-plugin/plugin.json`, `AGENTS.md`, `README.md`, `assets/icon.svg`, `assets/logo.svg`, `mcp.json`, `mcp_config.json`, and `plugin.json` are generated and replaced by the next sync, so edits made to them here are lost. To report a mistake in a skill, open an issue.
 
 ## Skills
 
