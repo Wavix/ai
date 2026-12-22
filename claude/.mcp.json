@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "wavix": {
+      "type": "http",
+      "url": "https://mcp.wavix.com/mcp?toolsets=voice_history,voice_config,numbers,messaging,verification,account",
+      "headers": {
+        "x-wavix-mcp-source": "claude-plugin"
+      }
+    }
+  }
+}

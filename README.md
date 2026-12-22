@@ -27,6 +27,7 @@ A plugin installs the skills and connects the Wavix MCP server in one step. This
 - Clients that read [Agent Plugins](https://agent-plugins.org/specification): [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json)
 - Cursor: [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json)
 - Antigravity: [`.antigravity-plugin/plugin.json`](.antigravity-plugin/plugin.json) and [`mcp_config.json`](mcp_config.json)
+- Claude: [`claude/.claude-plugin/plugin.json`](claude/.claude-plugin/plugin.json) and [`claude/.mcp.json`](claude/.mcp.json)
 
 ## Skills
 
