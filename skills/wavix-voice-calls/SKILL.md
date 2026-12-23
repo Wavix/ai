@@ -70,7 +70,7 @@ Parameters come from each tool's schema.
 | `call_control_delete` | End a call | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_control_audio_play` | Play audio | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_control_audio_stop` | Stop audio playback | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
-| `call_control_collect` | Collect DTMF input | `calls:write` | Reaches outside Wavix | Show the user what will change |
+| `call_control_collect` | Collect DTMF input | `calls:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_webhooks_list` | List call webhooks | `webhooks:read` | Read-only | - |
 | `call_webhooks_create` | Create a call webhook | `webhooks:write` | Cannot be undone, reaches outside Wavix | Confirm with the user first |
 | `call_webhooks_delete` | Delete a call webhook | `webhooks:write` | Cannot be undone | Confirm with the user first |
