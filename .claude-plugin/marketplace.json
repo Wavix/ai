@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "wavix",
+  "owner": { "name": "Wavix", "url": "https://wavix.com" },
+  "description": "The Wavix plugin for Claude Code.",
+  "plugins": [
+    {
+      "name": "wavix",
+      "displayName": "Wavix",
+      "description": "Adds the Wavix MCP server and the Wavix agent skills: phone numbers, SMS and MMS, WhatsApp, 2FA, number validation, US 10DLC, SIP trunking, call history and recordings, and sub-accounts.",
+      "source": { "source": "git-subdir", "url": "Wavix/ai", "path": "claude" },
+      "homepage": "https://docs.wavix.com/ai/skills-and-plugins",
+      "category": "development"
+    }
+  ]
+}

@@ -10,6 +10,15 @@ The plugin connects to `https://mcp.wavix.com/mcp`. The first time Claude uses a
 
 Documentation: [Wavix MCP server](https://docs.wavix.com/mcp/overview).
 
+## Install in Claude Code
+
+In Claude Code, run:
+
+```text
+/plugin marketplace add Wavix/ai
+/plugin install wavix@wavix
+```
+
 ## Skills
 
 | Skill | What it does |
