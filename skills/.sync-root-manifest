@@ -1,6 +1,10 @@
+.agents/plugins/marketplace.json
 .antigravity-plugin/plugin.json
+.claude-plugin/marketplace.json
+.cursor-plugin/marketplace.json
 .cursor-plugin/mcp.json
 .cursor-plugin/plugin.json
+.plugin/marketplace.json
 AGENTS.md
 README.md
 assets/icon.svg

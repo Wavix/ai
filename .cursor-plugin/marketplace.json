@@ -1,0 +1,11 @@
+{
+  "name": "wavix",
+  "owner": { "name": "Wavix", "url": "https://wavix.com" },
+  "plugins": [
+    {
+      "name": "wavix",
+      "description": "Adds the Wavix MCP server and the Wavix agent skills to Cursor: phone numbers, SMS and MMS, voice calls, 2FA, US 10DLC, WhatsApp, SIP trunking, and more.",
+      "source": "./"
+    }
+  ]
+}

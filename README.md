@@ -27,7 +27,14 @@ A plugin installs the skills and connects the Wavix MCP server in one step. This
 - Clients that read [Agent Plugins](https://agent-plugins.org/specification): [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json)
 - Cursor: [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json)
 - Antigravity: [`.antigravity-plugin/plugin.json`](.antigravity-plugin/plugin.json) and [`mcp_config.json`](mcp_config.json)
-- Claude: [`claude/.claude-plugin/plugin.json`](claude/.claude-plugin/plugin.json) and [`claude/.mcp.json`](claude/.mcp.json)
+- Claude: [`claude/.claude-plugin/plugin.json`](claude/.claude-plugin/plugin.json) and [`claude/.mcp.json`](claude/.mcp.json). Claude Code installs it through [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+
+To install the Claude plugin, run these commands in Claude Code:
+
+```text
+/plugin marketplace add Wavix/ai
+/plugin install wavix@wavix
+```
 
 ## Skills
 
