@@ -21,7 +21,7 @@ curl -X POST "https://api.wavix.com/v3/messages" \
 
 ## Node.js
 
-Save as `send-sms.mjs` and run `node send-sms.mjs` after `npm i wavix-node-sdk`.
+Add the [`wavix-node-sdk`](https://github.com/Wavix/wavix-node-sdk#installation) package to the project, save the code as `send-sms.mjs`, and run `node send-sms.mjs`.
 
 ```javascript
 import { WavixClient, WavixError } from "wavix-node-sdk";
@@ -43,7 +43,7 @@ try {
 
 ## Python
 
-Save as `send_sms.py` and run `python send_sms.py` after `pip install wavix-python-sdk`.
+Add the [`wavix-python-sdk`](https://github.com/Wavix/wavix-python-sdk#installation) package to the project, save the code as `send_sms.py`, and run `python send_sms.py`.
 
 ```python
 import os
@@ -67,7 +67,7 @@ except ApiError as e:
 
 ## Ruby
 
-Save as `send_sms.rb` and run `ruby send_sms.rb` after `gem install wavix-ruby-sdk`.
+Add the [`wavix-ruby-sdk`](https://github.com/Wavix/wavix-ruby-sdk#installation) gem to the project, save the code as `send_sms.rb`, and run `ruby send_sms.rb`.
 
 ```ruby
 require "wavix"
@@ -88,7 +88,7 @@ end
 
 ## Go
 
-Save as `main.go` in a new directory, then run `go mod init send-sms`, `go get github.com/wavix/wavix-go-sdk/v3`, and `go run .`.
+Save the code as `main.go` in a new Go module, add [`github.com/wavix/wavix-go-sdk/v3`](https://github.com/Wavix/wavix-go-sdk#installation) to the module, and run `go run .`.
 
 ```go
 package main
