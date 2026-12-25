@@ -25,14 +25,12 @@ Set up what every Wavix integration shares: the API key, the client, error handl
 
 ## Use an SDK
 
-Wavix maintains SDKs for four languages. Create the client with the key:
+Wavix maintains SDKs for four languages. Add the package with the project's package manager, then create the client with the key. Each package name links to its install steps.
 
-| Language | Install | Requires | Client |
-|---|---|---|---|
-| Node.js | `npm i wavix-node-sdk` | Node.js 18 or later | `new WavixClient({ token: process.env.WAVIX_API_KEY })` |
-| Python | `pip install wavix-python-sdk` | Python 3.10 or later | `Wavix(token=os.environ["WAVIX_API_KEY"])`; `AsyncWavix` for async code |
-| Ruby | `gem install wavix-ruby-sdk` | Ruby 3.3 or later | `Wavix::Client.new(token: ENV.fetch("WAVIX_API_KEY"))` |
-| Go | `go get github.com/wavix/wavix-go-sdk/v3` | Go 1.23 or later | `client.NewClient(option.WithToken(os.Getenv("WAVIX_API_KEY")))` |
+- Node.js (18 or later): [`wavix-node-sdk`](https://github.com/Wavix/wavix-node-sdk#installation) on npm. Client: `new WavixClient({ token: process.env.WAVIX_API_KEY })`.
+- Python (3.10 or later): [`wavix-python-sdk`](https://github.com/Wavix/wavix-python-sdk#installation) on PyPI. Client: `Wavix(token=os.environ["WAVIX_API_KEY"])`, or `AsyncWavix` for async code.
+- Ruby (3.3 or later): [`wavix-ruby-sdk`](https://github.com/Wavix/wavix-ruby-sdk#installation) on RubyGems. Client: `Wavix::Client.new(token: ENV.fetch("WAVIX_API_KEY"))`.
+- Go (1.23 or later): [`github.com/wavix/wavix-go-sdk/v3`](https://github.com/Wavix/wavix-go-sdk#installation), a Go module. Client: `client.NewClient(option.WithToken(os.Getenv("WAVIX_API_KEY")))`.
 
 The API and SDK table of each skill names a method as in the Node.js SDK, such as `client.smsAndMms.messages.send`. The other SDKs change only how each part of the name is written:
 
